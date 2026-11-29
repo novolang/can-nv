@@ -5,6 +5,15 @@ All notable changes to can-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.5 — 2026-11-29
+
+The package asks for novo 0.26.3 or later, for the calls that the standard library holds.
+
+### Changed
+
+- The private `ones` of `canfilter` is `bits.count_ones`, the private `le32` of `cansocket` is `bytes.read_u32_le`, and the private `le32_bytes` of `cansocket` is `bytes.u32_le`.  No signature and no answer changed.
+- Image size of `tests/embedded_probe.nv` on nrf52-qemu, flash total, before and after: 8,676 and 8,488 bytes.
+
 ## 0.1.4 — 2026-11-12
 
 The same drivers built against embedded-hal-nv 0.4.0.  A program that holds embedded-hal-nv 0.4.0 beside can-nv 0.1.3, whose range asked for `^0.3.0`, resolved two copies of embedded-hal-nv and was refused as such; this release's range is `^0.4.0`.  No public signature or answer changed.

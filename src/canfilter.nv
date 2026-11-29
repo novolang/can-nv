@@ -28,6 +28,7 @@
 // reports it and the symptom is frames that do not arrive.
 // `check_filter` is the refusal.
 
+use std.bits
 use canframe
 use canerr
 
@@ -372,14 +373,6 @@ fn matches(f: CanFilter, id: Int) -> Bool
         return (id & fm) == (f.id & fm) or (id & fm) == (f.mask & fm)
     ((id ^ f.id) & f.mask & fm) == 0
 
-// The number of bits set.
-@tier(embedded)
-fn ones(v: Int) -> Int
-    var n = 0
-    for i in 0..64
-        n = n + ((v >>> i) & 1)
-    n
-
 // How many identifiers the filter matches, before the inversion.
 @tier(embedded)
 fn match_width(f: CanFilter) -> Int
@@ -388,7 +381,7 @@ fn match_width(f: CanFilter) -> Int
         if (f.id & fm) == (f.mask & fm)
             return 1
         return 2
-    1 << (ones(fm) - ones(f.mask & fm))
+    1 << (bits.count_ones(fm) - bits.count_ones(f.mask & fm))
 
 // Whether some identifier matches both, before the inversions.
 @tier(embedded)
@@ -412,7 +405,7 @@ fn match_both(a: CanFilter, b: CanFilter) -> Int
     if not match_overlaps(a, b)
         return 0
     let fm = format_mask(a)
-    1 << (ones(fm) - ones((a.mask | b.mask) & fm))
+    1 << (bits.count_ones(fm) - bits.count_ones((a.mask | b.mask) & fm))
 
 // Whether every identifier `b` matches is one `a` matches.
 @tier(embedded)

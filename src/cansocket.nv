@@ -96,7 +96,7 @@ pub @tier(rt)
 fn frame_from_wire(buf: [u8], off: Int) -> CanFrame []
     if off < 0 or buf.len() < off + CAN_WIRE_LEN
         return canframe.frame(0, 0, 0)
-    let id = le32(buf, off)
+    let id = bytes.read_u32_le(buf, off)
     var len = buf[off + 4] as Int
     if len > canframe.CAN_MAX_DLEN
         len = canframe.CAN_MAX_DLEN
@@ -126,7 +126,7 @@ pub @tier(rt)
 fn fd_frame_from_wire(buf: [u8], off: Int) -> CanFdFrame []
     if off < 0 or buf.len() < off + 8
         return canframe.fd_frame(0, 0, false)
-    let id = le32(buf, off)
+    let id = bytes.read_u32_le(buf, off)
     let len = buf[off + 4] as Int
     let fl = buf[off + 5] as Int
     var flags = canframe.CAN_FD_FLAG_FD
@@ -400,7 +400,7 @@ pub @tier(app)
 fn set_error_mask(s: CanSocket, mask: Int) -> ?CanError [net]
     option(s,
         CAN_RAW_ERR_FILTER,
-        le32_bytes(error_class(mask) | CAN_ERR_CLASS_BUSOFF | CAN_ERR_CLASS_CTRL))
+        bytes.u32_le(error_class(mask) | CAN_ERR_CLASS_BUSOFF | CAN_ERR_CLASS_CTRL))
 
 // Whether frames this program sends are also delivered back to it.
 //
@@ -408,14 +408,14 @@ fn set_error_mask(s: CanSocket, mask: Int) -> ?CanError [net]
 // own traffic back out has built a loop.
 pub @tier(app)
 fn set_loopback(s: CanSocket, on: Bool) -> ?CanError [net]
-    option(s, CAN_RAW_LOOPBACK, le32_bytes(flag(on)))
+    option(s, CAN_RAW_LOOPBACK, bytes.u32_le(flag(on)))
 
 // Whether frames sent by OTHER sockets of this program are delivered
 // here.  On by default, which surprises the same caller in the other
 // direction.
 pub @tier(app)
 fn set_receive_own(s: CanSocket, on: Bool) -> ?CanError [net]
-    option(s, CAN_RAW_RECV_OWN_MSGS, le32_bytes(flag(on)))
+    option(s, CAN_RAW_RECV_OWN_MSGS, bytes.u32_le(flag(on)))
 
 // ── The machine's interfaces ─────────────────────────────────────────
 
@@ -672,19 +672,6 @@ fn option(s: CanSocket, opt: Int, value: Bytes) -> ?CanError [net]
     if net.can_set_option(s.sock, opt, value)
         return None
     Some(CanSocketRefused("the kernel refused socket option ${opt}"))
-
-// A 32-bit little-endian value as four bytes.
-@tier(app)
-fn le32_bytes(v: Int) -> Bytes
-    var b = bytes.zeros(4)
-    for i in 0..4
-        b = bytes.set_u8(b, i, (v >>> (8 * i)) & 0xFF)
-    b
-
-// The 32-bit little-endian value at `off`.
-@tier(rt)
-fn le32(buf: [u8], off: Int) -> Int
-    buf[off] as Int | (buf[off + 1] as Int << 8) | (buf[off + 2] as Int << 16) | (buf[off + 3] as Int << 24)
 
 // 1 or 0.
 @tier(rt)
