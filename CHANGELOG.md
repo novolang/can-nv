@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6 — 2026-12-02
+
+### Changed
+
+- `hex_value` of `candump` decodes a digit with `ascii.hex_value` in place of three range tests, 6 lines.  No signature and no answer changed.  The call is a member of the standard library admitted at every tier.
+- Image size of `tests/embedded_probe.nv`, flash total, before and after: 8,076 bytes on nrf52-qemu and 7,276 on nrf52840-dk, equal in each; `candump` is outside the probe.
+
 All notable changes to can-nv are recorded here. The format is
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)

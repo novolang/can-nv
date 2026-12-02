@@ -370,14 +370,7 @@ fn hex_value(t: Str) -> Int
         return 0 - 1
     var v = 0
     for i in 0..n
-        let c = str.byte_at_or(t, i, 0)
-        var d = 0 - 1
-        if c >= 48 and c <= 57
-            d = c - 48
-        elif c >= 65 and c <= 70
-            d = c - 55
-        elif c >= 97 and c <= 102
-            d = c - 87
+        let d = ascii.hex_value(str.byte_at_or(t, i, 0))
         if d < 0
             return 0 - 1
         v = (v << 4) | d
